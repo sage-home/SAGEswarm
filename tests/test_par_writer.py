@@ -167,6 +167,44 @@ def _old_writer(config_path, output_dir, space, particle):
     return lines
 
 
+def _calibration(lines):
+    """The old writer's lines with what calibration switches off set to 0."""
+    out = []
+    for line in lines:
+        parts = line.split()
+        if (parts and parts[0] in execution.CALIBRATION_OFF
+                and parts[1:2] != ['0']):
+            line = f'{parts[0]}          0\n'
+        out.append(line)
+    return out
+
+
+def test_calibration_switches_off_light_and_histories():
+    """Mentari and full histories cost every particle time and disk and no
+    constraint uses them; the output list is the constraints' snapshots."""
+    space = load_quiet(write_tmp('SfrEfficiency,aSF,0,0.01,0.2\n'))
+    par = write_tmp(
+        'SfrEfficiency     0.05\n'
+        'OutputDir   /x/\n'
+        'NumOutputs       8   % how many\n'
+        '-> 63 37 32 27 23 20 18 16\n'
+        'SaveFullSFH                 1   %0: switch off\n'
+        'SaveFullMH                  0   %0: switch off\n'
+        'MentariSEDOn                2   %0: switch off\n', suffix='.par')
+    out = write_tmp('', suffix='.par')
+    execution.write_particle_par(par, out, '/p/', space, np.array([0.1]),
+                                 snapshots=[32, 63, 32])
+    text = open(out).read()
+    assert 'MentariSEDOn          0' in text, text
+    assert 'SaveFullSFH          0' in text, text
+    assert 'SaveFullMH                  0   %0: switch off' in text, text
+    assert 'NumOutputs       2\n' in text and '-> 63 32\n' in text, text
+    # Without snapshots the output list is the .par's own.
+    execution.write_particle_par(par, out, '/p/', space, np.array([0.1]))
+    assert '-> 63 37 32 27 23 20 18 16' in open(out).read()
+    return 'light and histories off; output list = constraint snapshots'
+
+
 def test_byte_identical_to_old_writer_on_real_configs():
     """The fix must not change output for any config that already worked.
 
@@ -188,7 +226,7 @@ def test_byte_identical_to_old_writer_on_real_configs():
         out = write_tmp('', suffix='.par')
         for _ in range(25):
             particle = rng.uniform(lb, ub)
-            old = _old_writer(par, '/p/9/', space, particle)
+            old = _calibration(_old_writer(par, '/p/9/', space, particle))
             execution.write_particle_par(par, out, '/p/9/', space, particle)
             new = open(out).readlines()
             assert old == new, '%s differs:\n%r\n%r' % (
@@ -207,6 +245,7 @@ TESTS = [
     ('commented lines are not definitions',        test_commented_lines_are_not_definitions),
     ('missing parameters reported',                test_missing_parameters_are_reported),
     ('writer warns on dropped parameter',          test_writer_warns_on_dropped_parameter),
+    ('calibration: light, histories off; snaps',  test_calibration_switches_off_light_and_histories),
     ('byte-identical to old writer (real config)', test_byte_identical_to_old_writer_on_real_configs),
 ]
 

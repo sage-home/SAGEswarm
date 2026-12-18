@@ -123,11 +123,19 @@ def missing_from_config(space, config_path):
     return [name for name in space['name'] if name not in tags]
 
 
-def write_particle_par(config_path, out_path, output_dir, space, particle):
+# A calibration run needs neither SAGE26's light (Mentari) nor its full
+# star-formation histories: both cost time and disk on every particle.
+CALIBRATION_OFF = ('MentariSEDOn', 'SaveFullSFH', 'SaveFullMH')
+
+
+def write_particle_par(config_path, out_path, output_dir, space, particle,
+                       snapshots=None):
     """Write the SAGE parameter file for one particle.
 
     Substitutes this particle's value for every search-space parameter and
-    points OutputDir at `output_dir`.
+    points OutputDir at `output_dir`.  Switches off what a calibration run
+    never uses (CALIBRATION_OFF), and when `snapshots` is given writes only
+    those: NumOutputs and the '->' list, highest to lowest.
 
     Replaces three hand-copied loops that shared two defects:
 
@@ -151,14 +159,28 @@ def write_particle_par(config_path, out_path, output_dir, space, particle):
     index_of = {name: p for p, name in enumerate(space['name'])}
     substituted = set()
 
+    snaps = sorted({int(x) for x in snapshots}, reverse=True) if snapshots else None
     for l, line in enumerate(lines):
         tag = _config_tag(line)
         if tag == 'OutputDir':
             lines[l] = f'OutputDir              {output_dir}\n'
+        elif (tag in CALIBRATION_OFF and tag not in index_of
+              and line.split()[1:2] != ['0']):
+            lines[l] = f'{tag}          0\n'
+        elif snaps and tag == 'NumOutputs':
+            lines[l] = f'NumOutputs       {len(snaps)}\n'
+        elif snaps and tag == '->':
+            lines[l] = '-> ' + ' '.join(str(x) for x in snaps) + '\n'
         elif tag in index_of:
             _, phys_str = _particle_physical(space, particle, index_of[tag])
             lines[l] = f'{tag}          {phys_str}\n'
             substituted.add(tag)
+
+    if snaps and not any(_config_tag(x) == '->' for x in lines):
+        at = next((i for i, x in enumerate(lines)
+                   if _config_tag(x) == 'NumOutputs'), None)
+        if at is not None:
+            lines.insert(at + 1, '-> ' + ' '.join(str(x) for x in snaps) + '\n')
 
     with open(out_path, 'w') as f:
         f.writelines(lines)
@@ -258,7 +280,8 @@ def run_sage_hpc(particles, *args):
             
             # Modify parameter file with JOBFS path
             write_particle_par(opts.config, temp_filename, work_dir,
-                               space, particle)
+                               space, particle,
+                               getattr(opts, 'snapshot', None))
 
             logger.info(f'Submitting SAGE SLURM job for: {temp_filename}')
 
@@ -342,7 +365,8 @@ def run_sage_hpc(particles, *args):
             
             # Modify parameter file
             write_particle_par(opts.config, temp_filename, particle_dir,
-                               space, particle)
+                               space, particle,
+                               getattr(opts, 'snapshot', None))
 
             # Launch SAGE with MPI for each particle
             cmdline = [
@@ -442,7 +466,8 @@ def run_sage(particle, *args):
     # temp_filename = 'output/' + opts.config[slash+1:-4] + '_' + spid + '_temp.par'  # Example local temp file
     temp_filename = os.path.join(opts.outdir, opts.config[slash+1:-4] + '_' + spid + '_temp.par')
     #
-    write_particle_par(opts.config, temp_filename, modeldir, space, particle)
+    write_particle_par(opts.config, temp_filename, modeldir, space, particle,
+                       getattr(opts, 'snapshot', None))
 
 #    cmdline = ['mpirun', '-np', '8', opts.sage_binary, temp_filename]
     cmdline = [opts.sage_binary, temp_filename]
