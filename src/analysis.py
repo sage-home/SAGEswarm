@@ -36,14 +36,17 @@ SAMPLING_CODES = (SAMPLING_LINEAR, SAMPLING_LOG, SAMPLING_INT)
 # mismatch warns rather than raises.
 SAGE_INT_PARAMS = frozenset((
     'AGNrecipeOn', 'BulgeSizeOn', 'CGMDensityProfile', 'CGMrecipeOn',
-    'ColdStreamCeilingOn', 'ConcentrationOn', 'DiskInstabilityOn',
-    'DynamicDisruptionSplit', 'FFBIgnoreRegime', 'FFBRandomMode', 'FIREmodeOn',
-    'FeedbackFreeModeOn', 'FirstFile', 'H2DiskAreaOption',
-    'H2RadialIntegrationOn', 'H2RadialNBins', 'LastFile', 'LastSnapshotNr',
-    'NumOutputs', 'NumSimulationTreeFiles', 'PrecipCriterionOn',
-    'RamPressureStrippingOn', 'RegimeRandomMode', 'ReionizationOn',
-    'SFprescription', 'SNEnergyConservationOn', 'SaveFullSFH',
-    'StarburstColdGasOn', 'SupernovaRecipeOn', 'TrackICSAssembly',
+    'ColdStreamCeilingOn', 'CompressOutputOn', 'ConcentrationOn',
+    'DarkSAGEMode', 'DiskInstabilityOn', 'DustSNIIYields', 'DustSNIaYields',
+    'DustySAGEMode', 'DynamicDisruptionSplit', 'EnhancedStarFormationOn',
+    'FFBIgnoreRegime', 'FFBRandomMode', 'FIREmodeOn', 'FeedbackFreeModeOn',
+    'FirstFile', 'H2DepletionMode', 'H2DiskAreaOption',
+    'H2RadialIntegrationOn', 'H2RadialNBins', 'KarpovModeOn', 'LastFile',
+    'LastSnapshotNr', 'MentariOutput', 'MentariSEDOn', 'NumOutputs',
+    'NumSimulationTreeFiles', 'PrecipCriterionOn', 'RamPressureStrippingOn',
+    'RegimeRandomMode', 'ReionizationOn', 'SFprescription',
+    'SNEnergyConservationOn', 'SaveFullICS', 'SaveFullMH', 'SaveFullSFH',
+    'StarburstColdGasOn', 'SupernovaRecipeOn', 'TrackICSAssembly', 'UseM200c',
 ))
 
 
