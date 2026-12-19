@@ -171,6 +171,15 @@ def _cons_ieqcons_wrapper(ieqcons, args, kwargs, x):
 def _cons_f_ieqcons_wrapper(f_ieqcons, args, kwargs, x):
     return np.array(f_ieqcons(x, *args, **kwargs))
     
+def _quiet_interrupt():
+    """Pool workers end silently on Ctrl+C; the main process reports it.
+    (A handler, not SIG_IGN: the SAGE runs they start still stop on it.)"""
+    import os
+    import signal
+
+    signal.signal(signal.SIGINT, lambda *_: os._exit(130))
+
+
 def pso(func, lb, ub, ieqcons=[], f_ieqcons=None, args=(), kwargs={},
         swarmsize=100, omega=0.5, phip=0.5, phig=0.5, maxiter=100,
         minstep=1e-8, minfunc=1e-8, debug=True, processes=1,
@@ -303,7 +312,7 @@ def pso(func, lb, ub, ieqcons=[], f_ieqcons=None, args=(), kwargs={},
     # Initialize the multiprocessing module if necessary
     if processes > 1:
         import multiprocessing
-        mp_pool = multiprocessing.Pool(processes)
+        mp_pool = multiprocessing.Pool(processes, initializer=_quiet_interrupt)
 
     # Initialize the particle swarm
     S = swarmsize
