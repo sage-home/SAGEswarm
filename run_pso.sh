@@ -8,12 +8,12 @@
 CONFIG_PATH="../SAGE26/input/millennium.par"
 BASE_PATH="../SAGE26/sage"
 OUTPUT_PATH="./millennium_pso"
-PARTICLES=10
-ITERATIONS=50
+PARTICLES=14
+ITERATIONS=20
 TEST="chi2"
-CONSTRAINTS="SMF_z0"
+CONSTRAINTS="SMF_z0(8.5-11.8)*3,SMF_Red_z0(9-11.8)*2,SMF_Blue_z0(8.5-11.2)*2,CSFRDH*2,BHBM,HIMF"
 CSVOUTPUT="./millennium_pso/pso.csv"
-SPACEFILE="./space.txt"
+SPACEFILE="./space_fixinggas.txt"
 
 python3 ./main.py \
   -c "$CONFIG_PATH" \
