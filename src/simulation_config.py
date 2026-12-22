@@ -158,8 +158,10 @@ def get_snapshot_map(sim_id):
             'SMF_z20': [23],     # z ~ 2.03
             'SMF_z30': [17],     # z ~ 2.95
             'SMF_z40': [12],     # z ~ 4.27
-            'SMF_Red_z0': [49],
-            'SMF_Blue_z0': [49],
+            'SMF_Red_z035': [41],    # z ~ 0.36
+            'SMF_Blue_z035': [41],
+            'SMF_Red_z0': [41],
+            'SMF_Blue_z0': [41],
             'BHMF_z0': [49],
             'BHMF_z10': [32],
             'BHBM': [49],
@@ -187,8 +189,10 @@ def get_snapshot_map(sim_id):
             'SMF_z70': [16],
             'SMF_z80': [15],
             'SMF_z100': [12],
-            'SMF_Red_z0': [63],
-            'SMF_Blue_z0': [63],
+            'SMF_Red_z035': [51],    # z ~ 0.36
+            'SMF_Blue_z035': [51],
+            'SMF_Red_z0': [51],
+            'SMF_Blue_z0': [51],
             'BHMF_z0': [63],
             'BHMF_z10': [40],
             'BHBM': [63],
@@ -210,8 +214,8 @@ def get_snapshot_map(sim_id):
             'SMF_z20': [50],
             'SMF_z30': [40],
             'SMF_z40': [33],
-            'SMF_Red_z0': [99],
-            'SMF_Blue_z0': [99],
+            # Red/blue (z ~ 0.35): no MTNG redshift grid here to pick the
+            # snapshot from; resolved from the output's own table instead.
             'BHMF_z0': [99],
             'BHMF_z10': [67],
             'BHBM': [99],
@@ -338,8 +342,10 @@ CONSTRAINT_TARGET_REDSHIFT = {
     'SMF_z70':     7.05,   # z bin 6.8-7.3
     'SMF_z80':     8.05,   # z bin 7.8-8.3
     'SMF_z100':   10.25,   # z bin 9.5-11.0
-    'SMF_Red_z0':  0.0,    # GAMA morphological SMF
-    'SMF_Blue_z0': 0.0,
+    'SMF_Red_z035':  0.35,  # COSMOS2020 quiescent, 0.2 < z < 0.5
+    'SMF_Blue_z035': 0.35,  # COSMOS2020 star-forming
+    'SMF_Red_z0':    0.35,  # old names of the two above
+    'SMF_Blue_z0':   0.35,
     'BHMF_z0':     0.0,    # fig4_bhmf_z0.1.txt; as SMF_z0, pinned to z=0
     'BHMF_z10':    1.00,   # fig4_bhmf_z1.0.txt
     'BHBM':        0.0,

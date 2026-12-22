@@ -1405,24 +1405,35 @@ class SMF_Red(Constraint):
         ind = np.where(y < 0.)
         return xmf[ind], y[ind], yerr[ind]
 
-class SMF_Red_z0(SMF_Red):
-    """Red/Quiescent SMF constraint at z=0 using GAMA E+HE data"""
+def _load_cosmos2020_smf(kind, h_model, zbin='0.2z0.5'):
+    """COSMOS2020 (Weaver+23) quiescent ('qg') or star-forming ('sfg') SMF.
 
-    z = [0]
+    Split by NUVrJ colour, which is close to the model's sSFR < 1e-11/yr cut.
+    The GAMA morphology classes used before (E+HE vs pure discs) left the
+    bulge+disc galaxies out of both, so observed red + blue fell short of the
+    total SMF.  Columns: log M*, bin width, phi, phi_lo, phi_hi (linear,
+    Mpc^-3 dex^-1); h_obs = 0.7, Chabrier IMF.
+    """
+    import os as _os
+    f = _os.path.join(_os.path.dirname(__file__), '../data/COSMOS2020',
+                      'SMF_Farmer_v2.1_%s_%s.txt' % (zbin, kind))
+    q = np.loadtxt(f)
+    ok = q[:, 2] > 0
+    lm, phi, lo, hi = q[ok, 0], q[ok, 2], q[ok, 3], q[ok, 4]
+    h_obs = 0.7
+    x_obs = lm + 2.0 * np.log10(h_obs / h_model)
+    y_obs = np.log10(phi) + 3.0 * np.log10(h_model / h_obs)
+    lo = np.clip(lo, phi * 1e-6, None)
+    return x_obs, y_obs, np.log10(phi / lo), np.log10(hi / phi)
+
+
+class SMF_Red_z035(SMF_Red):
+    """Quiescent SMF at z~0.35: COSMOS2020 (Weaver+23), 0.2 < z < 0.5"""
+
+    z = [0.35]
 
     def get_obs_x_y_err(self):
-        # Load GAMA morphological SMF data
-        # E_HE = Elliptical + High-mass Early-type (Red/Quiescent)
-        # skiprows=15 to skip 14 comment lines + 1 header row in the ECSV file
-        gama_mass, gama_E_HE, gama_E_HE_err = self.load_observation('../data/gama_smf_morph.ecsv', cols=[0,1,2], skiprows=15)
-
-        # Filter out NaN values
-        valid = ~np.isnan(gama_E_HE)
-        x_obs = gama_mass[valid]
-        y_obs = gama_E_HE[valid]
-        y_err = gama_E_HE_err[valid]
-
-        return x_obs, y_obs, y_err, y_err
+        return _load_cosmos2020_smf('qg', self.h0)
 
     def get_sage_x_y(self):
         # Load SAGE red SMF data
@@ -1446,24 +1457,13 @@ class SMF_Blue(Constraint):
         ind = np.where(y < 0.)
         return xmf[ind], y[ind], yerr[ind]
 
-class SMF_Blue_z0(SMF_Blue):
-    """Blue/Star-forming SMF constraint at z=0 using GAMA D data"""
+class SMF_Blue_z035(SMF_Blue):
+    """Star-forming SMF at z~0.35: COSMOS2020 (Weaver+23), 0.2 < z < 0.5"""
 
-    z = [0]
+    z = [0.35]
 
     def get_obs_x_y_err(self):
-        # Load GAMA morphological SMF data
-        # D = Disk (Blue/Star-forming)
-        # skiprows=15 to skip 14 comment lines + 1 header row in the ECSV file
-        gama_mass, gama_D, gama_D_err = self.load_observation('../data/gama_smf_morph.ecsv', cols=[0,7,8], skiprows=15)
-
-        # Filter out NaN values
-        valid = ~np.isnan(gama_D)
-        x_obs = gama_mass[valid]
-        y_obs = gama_D[valid]
-        y_err = gama_D_err[valid]
-
-        return x_obs, y_obs, y_err, y_err
+        return _load_cosmos2020_smf('sfg', self.h0)
 
     def get_sage_x_y(self):
         # Load SAGE blue SMF data
@@ -1473,6 +1473,11 @@ class SMF_Blue_z0(SMF_Blue):
         x_sage = logm[valid_mask]
         y_sage = logphi[valid_mask]
         return x_sage, y_sage
+
+# The old names, so existing run scripts keep working.
+SMF_Red_z0 = SMF_Red_z035
+SMF_Blue_z0 = SMF_Blue_z035
+
 
 class CSFRDH(Constraint):
 
@@ -2343,8 +2348,10 @@ def parse(spec, snapshot=None, sim=None, boxsize=None, vol_frac=None, age_alist_
         'SMF_z70': SMF_z70,
         'SMF_z80': SMF_z80,
         'SMF_z100': SMF_z100,
-        'SMF_Red_z0': SMF_Red_z0,
-        'SMF_Blue_z0': SMF_Blue_z0,
+        'SMF_Red_z035': SMF_Red_z035,
+        'SMF_Blue_z035': SMF_Blue_z035,
+        'SMF_Red_z0': SMF_Red_z035,      # old name
+        'SMF_Blue_z0': SMF_Blue_z035,    # old name
         'BHBM': BHBM,
         'CSFRDH': CSFRDH,
         'HIMF': HIMF,
