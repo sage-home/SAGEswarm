@@ -1499,31 +1499,23 @@ class CSFRDH(Constraint):
         self.z = self.snapshot
     
     def get_obs_x_y_err(self):
-        """COSMOS-Web cosmic SFR density, inferred from the stellar mass density.
+        """Cosmic SFR density measured directly: D'Silva+23 (GAMA + DEVILS).
 
-        Replaces D'Silva+2023, which this constraint used while Figure 3 of the
-        paper compares against COSMOS-Web.  The source table is a densely
-        sampled curve (4001 rows, z = 0 to 17.6); scoring every row would hand
-        this one constraint ~4000 of the objective's data points and swamp
-        every other constraint, so it is subsampled onto evenly spaced
-        lookback-time points.  Errors are the 16th/84th percentile band.
+        This constraint used the COSMOS-Web SFRD inferred from the stellar mass
+        density, to match the paper's Figure 3.  Scored beside SMD, that
+        counted one measurement twice, and it sits ~0.2 dex below direct SFRDs
+        at z~1-2; the direct measurement makes the two constraints independent.
+        13 points, z = 0.05-4.7.  Columns: log SFRD, err_up, err_down (dex),
+        z.  h_obs = 0.7, Chabrier IMF.  SFRD scales as h (L ~ h^-2, V ~ h^-3).
         """
-        z_all, s50, s16, s84 = _np_load_cols(
-            '../data/CSFRD_inferred_from_SMD.ecsv', (0, 1, 2, 3))
-        ok = np.isfinite(z_all) & (s50 > 0) & (s16 > 0) & (s84 > 0)
-        z_all, s50, s16, s84 = z_all[ok], s50[ok], s16[ok], s84[ok]
-
-        tL = np.array([r.z2tL(z, self.h0, self.Omega0, 1.0 - self.Omega0)
-                       for z in z_all])
+        d = _np_load_cols('../data/CSFH_DSILVA+23_Ver_Final.csv', (0, 1, 2, 3))
+        lsfrd, e_up, e_dn, z = d
+        tL = np.array([r.z2tL(zz, self.h0, self.Omega0, 1.0 - self.Omega0)
+                       for zz in z])
         lo, hi = self.domain
         sel = (tL >= lo) & (tL <= hi)
-        tL, s50, s16, s84 = tL[sel], s50[sel], s16[sel], s84[sel]
-
-        targets = np.linspace(tL.min(), tL.max(), 25)
-        idx = np.unique([int(np.argmin(np.abs(tL - tt))) for tt in targets])
-
-        y_obs = np.log10(s50[idx])
-        return tL[idx], y_obs, y_obs - np.log10(s16[idx]), np.log10(s84[idx]) - y_obs
+        y_obs = lsfrd[sel] + np.log10(self.h0 / 0.7)
+        return tL[sel], y_obs, e_dn[sel], e_up[sel]
 
     def get_model_x_y(self, hist_smf, hist_bhmf, hist_himf, TimeBinEdge, SFRD_Age, BlackHoleMass, BulgeMass, HaloMass, StellarMass, hist_smf_red, hist_smf_blue, hist_smf_err, hist_smf_red_err, hist_smf_blue_err, hist_bhmf_err, hist_himf_err, hist_h2mf, hist_h2mf_err, smd, metallicity, stellar_mass_mzr, halo_mass_shmr, stellar_mass_shmr, fics_history, fics_history_err, fics_halo_mass, fics_halo_frac, mlf_x, mlf_y, mlf_err):
         # TimeBinEdge now contains the actual snapshot times (lookback times in Gyr) for CSFRDH
