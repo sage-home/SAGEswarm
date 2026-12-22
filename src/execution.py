@@ -124,8 +124,11 @@ def missing_from_config(space, config_path):
 
 
 # A calibration run needs neither SAGE26's light (Mentari) nor its full
-# star-formation histories: both cost time and disk on every particle.
-CALIBRATION_OFF = ('MentariSEDOn', 'SaveFullSFH', 'SaveFullMH')
+# star-formation histories: both cost time and disk on every particle.  The
+# switches that depend on those go too, or SAGE26 aborts at start-up
+# (MentariICSOn needs MentariSEDOn; SaveFullICS needs SaveFullSFH).
+CALIBRATION_OFF = ('MentariSEDOn', 'MentariICSOn',
+                   'SaveFullSFH', 'SaveFullMH', 'SaveFullICS')
 
 
 def write_particle_par(config_path, out_path, output_dir, space, particle,

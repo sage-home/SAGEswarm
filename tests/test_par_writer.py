@@ -205,6 +205,31 @@ def test_calibration_switches_off_light_and_histories():
     return 'light and histories off; output list = constraint snapshots'
 
 
+def test_calibration_leaves_no_orphaned_dependent_switch():
+    """SAGE26 aborts when a switch is on but the one it needs is off
+    (core_read_parameter_file.c): MentariICSOn needs MentariSEDOn, SaveFullICS
+    and SaveFullMH need SaveFullSFH.  Switching only the parents off made every
+    calibration run on millennium.par exit at once."""
+    space = load_quiet(write_tmp('SfrEfficiency,aSF,0,0.01,0.2\n'))
+    par = write_tmp(
+        'SfrEfficiency     0.05\n'
+        'OutputDir   /x/\n'
+        'SaveFullSFH                 1\n'
+        'SaveFullMH                  1\n'
+        'SaveFullICS                 1\n'
+        'MentariSEDOn                2\n'
+        'MentariICSOn                1\n', suffix='.par')
+    out = write_tmp('', suffix='.par')
+    execution.write_particle_par(par, out, '/p/', space, np.array([0.1]))
+    v = {l.split()[0]: l.split()[1] for l in open(out) if l.split()}
+    needs = {'MentariICSOn': 'MentariSEDOn', 'SaveFullICS': 'SaveFullSFH',
+             'SaveFullMH': 'SaveFullSFH'}
+    for child, parent in needs.items():
+        assert not (v[child] != '0' and v[parent] == '0'), (
+            '%s=%s but %s=0: SAGE26 aborts' % (child, v[child], parent))
+    return 'no switch left on without the one it needs'
+
+
 def test_byte_identical_to_old_writer_on_real_configs():
     """The fix must not change output for any config that already worked.
 
@@ -246,6 +271,7 @@ TESTS = [
     ('missing parameters reported',                test_missing_parameters_are_reported),
     ('writer warns on dropped parameter',          test_writer_warns_on_dropped_parameter),
     ('calibration: light, histories off; snaps',  test_calibration_switches_off_light_and_histories),
+    ('calibration: no orphaned dependent switch', test_calibration_leaves_no_orphaned_dependent_switch),
     ('byte-identical to old writer (real config)', test_byte_identical_to_old_writer_on_real_configs),
 ]
 
