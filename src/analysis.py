@@ -42,7 +42,7 @@ SAGE_INT_PARAMS = frozenset((
     'FFBIgnoreRegime', 'FFBRandomMode', 'FIREmodeOn', 'FeedbackFreeModeOn',
     'FirstFile', 'H2DepletionMode', 'H2DiskAreaOption',
     'H2RadialIntegrationOn', 'H2RadialNBins', 'KarpovModeOn', 'LastFile',
-    'LastSnapshotNr', 'MentariOutput', 'MentariSEDOn', 'NumOutputs',
+    'LastSnapshotNr', 'MentariICSOn', 'MentariOutput', 'MentariSEDOn', 'NumOutputs',
     'NumSimulationTreeFiles', 'PrecipCriterionOn', 'RamPressureStrippingOn',
     'RegimeRandomMode', 'ReionizationOn', 'SFprescription',
     'SNEnergyConservationOn', 'SaveFullICS', 'SaveFullMH', 'SaveFullSFH',
