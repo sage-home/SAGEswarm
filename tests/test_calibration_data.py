@@ -52,7 +52,7 @@ def test_smf_z0_is_driver22():
 def test_smf_high_z_is_cosmosweb_one_bin():
     for name, (lo, hi) in COSMOSWEB_BINS.items():
         got = getattr(C, name)(snapshot=63, **SIM).get_obs_x_y_err()
-        want = C._load_cosmosweb_smf('%g < z < %g' % (lo, hi), H0)
+        want = C._load_cosmosweb_smf('%.1f < z < %.1f' % (lo, hi), H0)
         assert _same(got, want), '%s is not COSMOS-Web %g<z<%g' % (name, lo, hi)
         zt = CONSTRAINT_TARGET_REDSHIFT[name]
         assert lo <= zt <= hi, '%s target z=%g outside its bin' % (name, zt)

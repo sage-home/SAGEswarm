@@ -1097,7 +1097,8 @@ class SMF_z0(SMF):
     z = [0]
 
     def get_obs_x_y_err(self):
-        return _load_paper_smf(0.0, 0.2, self.h0, labels=('Baldry+08',))
+        # Driver+22 (GAMA DR4): the most recent z~0 SMF, replacing Baldry+08.
+        return _load_gama_driver2022(self.h0)
 
     def get_sage_x_y(self):
         # Diagnostic reference curve only -- it is not scored.  The file is
@@ -1122,7 +1123,8 @@ class SMF_z05(SMF):
     z = [0.5]
 
     def get_obs_x_y_err(self):
-        return _load_paper_smf(0.5, 0.8, self.h0)
+        # COSMOS-Web (Shuntov+25) only: one survey per bin, no double counting.
+        return _load_cosmosweb_smf('0.5 < z < 0.8', self.h0)
 
     def get_sage_x_y(self):
         # Diagnostic reference curve only -- it is not scored.  The file is
@@ -1147,7 +1149,8 @@ class SMF_z10(SMF):
     z = [1.0]
 
     def get_obs_x_y_err(self):
-        return _load_paper_smf(0.8, 1.2, self.h0)
+        # COSMOS-Web (Shuntov+25) only: one survey per bin, no double counting.
+        return _load_cosmosweb_smf('0.8 < z < 1.1', self.h0)
 
     def get_sage_x_y(self):
         # Diagnostic reference curve only -- it is not scored.  The file is
@@ -1172,7 +1175,8 @@ class SMF_z20(SMF):
     z = [2.0]
 
     def get_obs_x_y_err(self):
-        return _load_paper_smf(1.8, 2.3, self.h0)
+        # COSMOS-Web (Shuntov+25) only: one survey per bin, no double counting.
+        return _load_cosmosweb_smf('2.0 < z < 2.5', self.h0)
 
     def get_sage_x_y(self):
         # Diagnostic reference curve only -- it is not scored.  The file is
@@ -1197,7 +1201,8 @@ class SMF_z30(SMF):
     z = [3.0]
 
     def get_obs_x_y_err(self):
-        return _load_paper_smf(2.8, 3.3, self.h0)
+        # COSMOS-Web (Shuntov+25) only: one survey per bin, no double counting.
+        return _load_cosmosweb_smf('3.0 < z < 3.5', self.h0)
 
     def get_sage_x_y(self):
         # Diagnostic reference curve only -- it is not scored.  The file is
@@ -1222,7 +1227,8 @@ class SMF_z40(SMF):
     z = [4.0]
 
     def get_obs_x_y_err(self):
-        return _load_paper_smf(3.8, 4.3, self.h0)
+        # COSMOS-Web (Shuntov+25) only: one survey per bin, no double counting.
+        return _load_cosmosweb_smf('3.5 < z < 4.5', self.h0)
 
     def get_sage_x_y(self):
         # Diagnostic reference curve only -- it is not scored.  The file is
