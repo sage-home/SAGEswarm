@@ -259,6 +259,14 @@ def fics_median(G, h0):
     err = 1.253 * float(np.std(f_ics)) / np.sqrt(n_sel)
     return median, max(err, 1e-3)
 
+# A mass-function point is scored only if the box would hold at least this
+# many objects in its bin (phi * dm * V).  Below that the model bin is empty or
+# nearly so, and the point compares the data with a floor rather than with the
+# physics: on mini-Millennium that was 72-80% of the BHMF chi2.  Computed from
+# the box's own volume, so it relaxes by itself on a larger box.
+MIN_OBJECTS_PER_BIN = 5
+
+
 class Constraint(object):
     """Base classes for constraint objects"""
 
@@ -789,7 +797,10 @@ class Constraint(object):
         y_mod_interp = np.interp(x_obs, x_mod, y_mod)
         y_mod_err_interp = np.interp(x_obs, x_mod, y_mod_err)
         
-        sel = np.where((x_obs >= self.domain[0]) & (x_obs <= self.domain[1]))
+        keep = (x_obs >= self.domain[0]) & (x_obs <= self.domain[1])
+        if self.count_scale is not None:
+            keep &= y_obs >= np.log10(MIN_OBJECTS_PER_BIN / self.count_scale)
+        sel = np.where(keep)
         x_obs_sel = x_obs[sel]
         y_obs_sel = y_obs[sel]
         y_mod_sel = y_mod_interp[sel]
@@ -1761,7 +1772,9 @@ def _load_madau_dickinson_smd(z_max=None):
 class SMD(Constraint):
     """Stellar Mass Density constraint vs redshift"""
 
-    domain = (0.0, 12.0)
+    # To z = 8: the output snapshots stop at z ~ 7.9 (CONSTRAINT_TARGET_REDSHIFT_RANGE),
+    # and beyond the last one np.interp held the model flat.
+    domain = (0.0, 8.0)
     # Snapshots are now simulation-specific, set in __init__
     z = None  # Will be set dynamically based on simulation
 
