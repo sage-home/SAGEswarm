@@ -21,6 +21,7 @@ import matplotlib.pyplot as plt # type: ignore
 import matplotlib.image as mpimg # type: ignore
 from matplotlib.backends.backend_pdf import PdfPages # type: ignore
 from matplotlib import cm # type: ignore
+_P = plt.get_cmap('plasma')   # every colour in these figures comes from plasma
 from matplotlib.colors import Normalize # type: ignore
 import numpy as np # type: ignore
 from src import routines as r
@@ -88,7 +89,7 @@ def load_space_and_particles(tracks_dir, space_file):
 
     return space, pos, fx
 
-def plot_pairplot_with_contours(space, pos, fx, cmap='plasma', hist_edgecolor='k', hist_bins=10):
+def plot_pairplot_with_contours(space, pos, fx, cmap='plasma', hist_edgecolor=_P(0.0), hist_bins=10):
     """
     Produce a pairplot showing parameter distributions and correlations.
     
@@ -360,7 +361,7 @@ def create_iteration_plot(filename, num_particles, num_iterations, obs_data, sag
                 lowest_score = score
                 lowest_score_line = (x_values, transformed_y)
 
-    ax.scatter(x_obs, y_obs_converted, color='k', s=50, marker='d', label=obs_label)
+    ax.scatter(x_obs, y_obs_converted, color=_P(0.0), s=50, marker='d', label=obs_label)
     ax.plot(x_sage, y_sage_converted, 'r--', linewidth=2.25, label=sage_label)
     if lowest_score_line is not None:
         ax.plot(lowest_score_line[0], lowest_score_line[1], 'b-', linewidth=2.25, label='PSO Best Fit')
@@ -622,10 +623,10 @@ def create_parameter_gif(param_matrix, param_names, output_path, scores=None, pa
         else:
             if is_3d:
                 zs = param_matrix[i, :, 2]
-                ax.scatter(xs, ys, zs, color='b', alpha=0.7)
+                ax.scatter(xs, ys, zs, color=_P(0.2), alpha=0.7)
                 ax.set_zlabel(param_names[2])
             else:
-                ax.scatter(xs, ys, color='b', alpha=0.7)
+                ax.scatter(xs, ys, color=_P(0.2), alpha=0.7)
 
         ax.set_xlabel(param_names[0])
         ax.set_ylabel(param_names[1])
@@ -1646,10 +1647,10 @@ def plot_pso_corner(pos, fx, space, output_dir):
         axes = np.array([[axes]])
     plt.subplots_adjust(hspace=0.05, wspace=0.05)
 
-    FILL_95  = '#c6dbef'   # light blue  — outer 95% region
-    FILL_68  = '#6baed6'   # mid blue    — inner 68% region
-    LINE_95  = '#2171b5'
-    LINE_68  = '#084594'
+    FILL_95  = _P(0.88)    # pale plasma — outer 95% region
+    FILL_68  = _P(0.6)     # mid plasma  — inner 68% region
+    LINE_95  = _P(0.45)
+    LINE_68  = _P(0.15)
 
     for row in range(D):
         for col in range(D):
@@ -1672,7 +1673,7 @@ def plot_pso_corner(pos, fx, space, output_dir):
                 except Exception:
                     ax.hist(x_data, bins=25, weights=weights * len(weights),
                             color=FILL_68, edgecolor='white', lw=0.5, density=True)
-                ax.axvline(all_pos[best_idx, col], color='red', lw=1.5, ls='--')
+                ax.axvline(all_pos[best_idx, col], color=_P(0.0), lw=1.5, ls='--')
                 ax.set_yticks([])
 
             else:
@@ -1705,13 +1706,13 @@ def plot_pso_corner(pos, fx, space, output_dir):
                                    colors=[LINE_68], linewidths=1.0)
 
                     ax.scatter(all_pos[best_idx, col], all_pos[best_idx, row],
-                               marker='*', s=140, c='red', zorder=10,
-                               edgecolors='black', linewidths=0.8)
+                               marker='*', s=140, c=_P(0.0), zorder=10,
+                               edgecolors='white', linewidths=0.8)
                 except Exception as e:
                     logger.debug(f"KDE failed for ({col},{row}): {e} — using scatter fallback")
                     ax.scatter(x_data, y_data, c=FILL_68, s=4, alpha=0.4, linewidths=0)
                     ax.scatter(all_pos[best_idx, col], all_pos[best_idx, row],
-                               marker='*', s=140, c='red', zorder=10)
+                               marker='*', s=140, c=_P(0.0), zorder=10)
 
             # Labels on outer edges only
             if row == D - 1:
@@ -1728,7 +1729,7 @@ def plot_pso_corner(pos, fx, space, output_dir):
     legend_elements = [
         Patch(facecolor=FILL_95, alpha=0.7, edgecolor=LINE_95, label='95%'),
         Patch(facecolor=FILL_68, alpha=0.8, edgecolor=LINE_68, label='68%'),
-        Line2D([0], [0], color='red', lw=1.5, ls='--', label='Best fit'),
+        Line2D([0], [0], color=_P(0.0), lw=1.5, ls='--', label='Best fit'),
     ]
     fig.legend(handles=legend_elements, loc='upper right',
                bbox_to_anchor=(0.98, 0.98), fontsize=8, framealpha=0.9)
@@ -2510,11 +2511,11 @@ def plot_convergence(tracks_dir, ax=None):
     own_fig = ax is None
     if own_fig:
         fig, ax = plt.subplots(figsize=(8, 5))
-    ax.fill_between(it, best, worst, color='steelblue', alpha=0.18,
+    ax.fill_between(it, best, worst, color=_P(0.2), alpha=0.18,
                     label='swarm range')
-    ax.plot(it, med, color='steelblue', lw=1.5, label='swarm median')
-    ax.plot(it, best, color='darkorange', lw=1.5, label='iteration best')
-    ax.plot(it, best_so_far, color='crimson', lw=2.5, label='best so far')
+    ax.plot(it, med, color=_P(0.2), lw=1.5, label='swarm median')
+    ax.plot(it, best, color=_P(0.7), lw=1.5, label='iteration best')
+    ax.plot(it, best_so_far, color=_P(0.5), lw=2.5, label='best so far')
     ax.set_xlabel('iteration')
     ax.set_ylabel('objective')
     ax.set_yscale('log' if np.all(best_so_far > 0) else 'linear')
@@ -2526,9 +2527,9 @@ def plot_convergence(tracks_dir, ax=None):
         tail = best_so_far[-max(3, len(best_so_far) // 4):]
         if tail[0] > 0 and (tail[0] - tail[-1]) / tail[0] > 0.02:
             ax.set_title('still improving at the last iteration -- '
-                         'consider more iterations', fontsize=10, color='firebrick')
+                         'consider more iterations', fontsize=10, color=_P(0.55))
         else:
-            ax.set_title('converged', fontsize=10, color='darkgreen')
+            ax.set_title('converged', fontsize=10, color=_P(0.1))
     return ax.figure if own_fig else ax
 
 
@@ -2550,7 +2551,7 @@ def plot_constraint_breakdown(output_dir, num_particles, stat_test='chi2', ax=No
     if own_fig:
         fig, ax = plt.subplots(figsize=(9, 5.5))
 
-    colours = plt.cm.tab10(np.linspace(0, 1, max(len(dumps), 2)))
+    colours = plt.cm.plasma(np.linspace(0, 0.85, max(len(dumps), 2)))
     plotted = 0
     for (name, path), colour in zip(sorted(dumps.items()), colours):
         blocks = read_dump_blocks(path)
@@ -2598,7 +2599,7 @@ def plot_parameter_traces(space, pos, fx, ax=None):
     if own_fig:
         fig, ax = plt.subplots(figsize=(9, 5.5))
 
-    colours = plt.cm.viridis(np.linspace(0, 0.9, D))
+    colours = plt.cm.plasma(np.linspace(0, 0.85, D))
     for d in range(D):
         vals = pos[d]
         if is_log[d]:
@@ -2608,8 +2609,8 @@ def plot_parameter_traces(space, pos, fx, ax=None):
         spread = np.nanpercentile(frac, 84, axis=0) - np.nanpercentile(frac, 16, axis=0)
         ax.plot(np.arange(L), spread, lw=2, color=colours[d], label=labels[d])
 
-    ax.axhline(0.1, ls='dotted', c='0.4', lw=1)
-    ax.text(0.01, 0.105, 'collapsed (< 10% of range)', fontsize=8, color='0.4',
+    ax.axhline(0.1, ls='dotted', c=_P(0.3), lw=1)
+    ax.text(0.01, 0.105, 'collapsed (< 10% of range)', fontsize=8, color=_P(0.3),
             transform=ax.get_yaxis_transform())
     ax.set_xlabel('iteration')
     ax.set_ylabel('swarm 16-84 spread / bound range')
@@ -2652,16 +2653,16 @@ def plot_bound_contact(space, pos, ax=None):
     if own_fig:
         fig, ax = plt.subplots(figsize=(9, 4.5))
     y = np.arange(D)
-    ax.barh(y - 0.2, at_lb, height=0.38, color='steelblue', label='at lower bound')
-    ax.barh(y + 0.2, at_ub, height=0.38, color='indianred', label='at upper bound')
+    ax.barh(y - 0.2, at_lb, height=0.38, color=_P(0.2), label='at lower bound')
+    ax.barh(y + 0.2, at_ub, height=0.38, color=_P(0.65), label='at upper bound')
     ax.set_yticks(y); ax.set_yticklabels(labels, fontsize=8)
     ax.set_xlabel('fraction of particle-iterations within 1% of the bound')
-    ax.axvline(0.2, ls='dotted', c='0.4', lw=1)
+    ax.axvline(0.2, ls='dotted', c=_P(0.3), lw=1)
     ax.grid(alpha=0.25, axis='x')
     leg = ax.legend(fontsize=8); leg.draw_frame(False)
     flagged = [labels[d] for d in range(D) if max(at_lb[d], at_ub[d]) > 0.2]
     ax.set_title('bounds to reconsider: %s' % (', '.join(flagged) if flagged else 'none'),
-                 fontsize=10, color='firebrick' if flagged else 'darkgreen')
+                 fontsize=10, color=_P(0.55) if flagged else _P(0.1))
     return ax.figure if own_fig else ax
 
 
@@ -2701,11 +2702,11 @@ def plot_degeneracy(space, pos, fx, output_path, max_params=6):
                 continue
             xi, yi = j, i + 1
             sc = ax.scatter(flat[xi][ok], flat[yi][ok], c=c, s=6,
-                            cmap='viridis_r', alpha=0.65, linewidths=0)
+                            cmap='plasma_r', alpha=0.65, linewidths=0)
             # mark the best particle
             b = np.argmin(score[ok])
             ax.plot(flat[xi][ok][b], flat[yi][ok][b], marker='*', ms=14,
-                    color='crimson', mec='k', mew=0.5)
+                    color=_P(0.5), mec=_P(0.0), mew=0.5)
             if i == D - 2:
                 ax.set_xlabel(labels[xi], fontsize=8)
             else:
@@ -2762,10 +2763,10 @@ def plot_residuals(output_dir, num_particles, output_path, stat_test='chi2'):
         x_obs, y_obs, y_mod, err = blocks[best]
         resid = (y_mod - y_obs) / np.maximum(err, 1e-12)
 
-        ax.axhline(0, c='k', lw=1)
-        ax.axhspan(-1, 1, color='0.85', zorder=0)
-        ax.axhspan(-2, 2, color='0.93', zorder=-1)
-        ax.plot(x_obs, resid, 'o-', ms=4, lw=1.2, color='crimson')
+        ax.axhline(0, c=_P(0.0), lw=1)
+        ax.axhspan(-1, 1, color=_P(0.85), alpha=0.25, zorder=0)
+        ax.axhspan(-2, 2, color=_P(0.85), alpha=0.12, zorder=-1)
+        ax.plot(x_obs, resid, 'o-', ms=4, lw=1.2, color=_P(0.5))
         ax.set_title('%s   (reduced %s = %.2f)'
                      % (name, stat_test, scores[best]), fontsize=9)
         ax.set_ylabel(r'$(\mathrm{model}-\mathrm{obs})/\sigma$', fontsize=8)

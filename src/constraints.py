@@ -723,22 +723,23 @@ class Constraint(object):
         
         fig = plt.figure(figsize=(4.5, 4.5))
         ax = fig.add_subplot(111)
-        
+        P = plt.get_cmap('plasma')   # all colours from plasma
+
         # Domain boundaries
-        ax.axvline(self.domain[0], ls='dotted', c='red', alpha=0.5, label='Domain')
-        ax.axvline(self.domain[1], ls='dotted', c='red', alpha=0.5)
-        
+        ax.axvline(self.domain[0], ls='dotted', c=P(0.75), alpha=0.8, label='Domain')
+        ax.axvline(self.domain[1], ls='dotted', c=P(0.75), alpha=0.8)
+
         # Plot data (raw model last so it renders on top of interp line)
-        ax.plot(x_obs_sel, y_obs_sel, marker='v', ls='None', c='blue', markersize=6, label="Selected obs")
-        ax.plot(x_obs, y_mod_interp, ls='solid', c='green', linewidth=2, label="Interp model")
-        ax.plot(x_obs_sel, y_mod_sel, ls='None', marker='o', c='brown', markersize=5, label="Selected model")
-        ax.plot(x_mod, y_mod, marker='^', ls='None', c='orange', markersize=7, zorder=5, label="Raw model")
+        ax.plot(x_obs_sel, y_obs_sel, marker='v', ls='None', c=P(0.0), markersize=6, label="Selected obs")
+        ax.plot(x_obs, y_mod_interp, ls='solid', c=P(0.35), linewidth=2, label="Interp model")
+        ax.plot(x_obs_sel, y_mod_sel, ls='None', marker='o', c=P(0.55), markersize=5, label="Selected model")
+        ax.plot(x_mod, y_mod, marker='^', ls='None', c=P(0.82), markersize=7, zorder=5, label="Raw model")
         
         # Error bars - ensure errors are positive
         for i, x_val in enumerate(x_obs):
             ax.errorbar(x_val, y_obs[i], 
                        yerr=[[np.abs(obs_err_dn[i])], [np.abs(obs_err_up[i])]], 
-                       fmt='none', c='black', alpha=0.5, capsize=3)
+                       fmt='none', c=P(0.0), alpha=0.5, capsize=3)
         
         # Calculate metrics
         chi2 = analysis.chi2(y_obs_sel, y_mod_sel, err)
