@@ -1,7 +1,7 @@
 SfrEfficiency,aSF,1,0.005,0.2
 FeedbackReheatingEpsilon,eDisk,0,2.0,4.0
 FeedbackEjectionEfficiency,eHalo,0,0.1,1.0
-FFBMaxEfficiency,aFFB,0,0.05,1.0
+EnhancedSFEfficiency,aFFB,1,0.05,1.0
 ReIncorporationFactor,eReinc,0,0.05,0.3
 RadioModeEfficiency,eRadio,1,0.001,1.0
 QuasarModeEfficiency,eQuasar,1,0.001,0.5
